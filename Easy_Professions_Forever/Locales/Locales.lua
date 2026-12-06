@@ -58,7 +58,8 @@ function ns.T(text)
   -- list items keep their indentation tabs, the table has the text without them
   local tabs, rest = text:match("^(\t+)(.*)$")
   if tabs and t[rest] then return tabs .. t[rest] end
-  return text
+  -- short words of the guides (Horde/Alliance tabs, table headers...) are in the interface strings
+  return ns.LOCALES[ns.LANG][text] or text
 end
 
 -- game font of a language: a forced language may need another alphabet than the client's

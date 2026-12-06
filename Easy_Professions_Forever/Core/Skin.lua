@@ -193,7 +193,8 @@ local POINTS = {
   { "LEFT", "MID" }, { "CENTER", "MID" }, { "RIGHT", "MID" },
   { "BOTTOMLEFT", "BOTTOM" }, { "BOTTOM", "BOTTOM" }, { "BOTTOMRIGHT", "BOTTOM" },
 }
-local function slice9(f, file, size, margin, cs, layer, sub)
+-- (anchor: the frame the corners stick to, the textures stay on f)
+local function slice9(f, file, size, margin, cs, layer, sub, anchor)
   local m = margin / size
   local u = { 0, m, 1 - m, 1 }
   local tex = {}
@@ -206,7 +207,7 @@ local function slice9(f, file, size, margin, cs, layer, sub)
     tex[p[1]] = t
   end
   for _, k in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
-    tex[k]:SetSize(cs, cs); tex[k]:SetPoint(k)
+    tex[k]:SetSize(cs, cs); tex[k]:SetPoint(k, anchor or f, k)
   end
   tex.TOP:SetPoint("TOPLEFT", tex.TOPLEFT, "TOPRIGHT"); tex.TOP:SetPoint("BOTTOMRIGHT", tex.TOPRIGHT, "BOTTOMLEFT")
   tex.BOTTOM:SetPoint("TOPLEFT", tex.BOTTOMLEFT, "TOPRIGHT"); tex.BOTTOM:SetPoint("BOTTOMRIGHT", tex.BOTTOMRIGHT, "BOTTOMLEFT")
@@ -215,6 +216,7 @@ local function slice9(f, file, size, margin, cs, layer, sub)
   tex.CENTER:SetPoint("TOPLEFT", tex.TOPLEFT, "BOTTOMRIGHT"); tex.CENTER:SetPoint("BOTTOMRIGHT", tex.BOTTOMRIGHT, "TOPLEFT")
   return tex
 end
+S.Slice9 = slice9
 
 -- soft halo around a frame (black by default, or col)
 function S.Shadow(f, size, alpha, col)

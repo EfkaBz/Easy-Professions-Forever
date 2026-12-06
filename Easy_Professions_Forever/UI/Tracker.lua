@@ -300,6 +300,10 @@ end
 -- Show / fold ---------------------------------------------------------------------------
 function T:Toggle(show)
   local f = self.frame
+  if not f then -- before login: only remember the choice
+    if show ~= nil then ns.db.tracker.shown = show end
+    return
+  end
   if show == nil then show = not f:IsShown() end
   ns.db.tracker.shown = show
   if show then
@@ -676,5 +680,6 @@ ns.On("ITEMINFO", function() T:Refresh() end)
 ns.On("TABS", function() T:Refresh() end)
 ns.On("TRACKED", function()
   T.view = nil
+  if not T.frame then return end
   if not T.frame:IsShown() then T:Toggle(true) else T:Refresh() end
 end)

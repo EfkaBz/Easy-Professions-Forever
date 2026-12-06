@@ -261,7 +261,7 @@ local DEFAULTS = {
   autoSwitch = true,       -- follow the profession window that is opened
   bank = true,             -- count the bank in the materials
   lang = "auto",           -- interface and guide language ("auto" = game language)
-  theme = "forever",       -- window theme: "forever" (own skin) or "blizzard" (Blizzard Forever)
+  theme = "default",       -- window theme: "default" (own skin) or "forever" (the game's interface)
 }
 
 local function fill(dst, src)
@@ -346,7 +346,7 @@ function ns.Steps(g)
             parentTabs = (pt and not pt.f) and pt or nil }
         end
       end
-    elseif grp.head and grp.head.r then
+    elseif grp.head and grp.head.r and range(grp.head.r) then
       local from, to = range(grp.head.r)
       steps[#steps + 1] = { from = from, to = to, r = grp.head.r, section = title, head = grp.head,
         blocks = grp.blocks, isSection = true }
@@ -397,18 +397,15 @@ function ns.Track(key)
   ns.Fire("TRACKED", key)
 end
 
+-- an event the client does not know raises an error: each one is registered on its own
+function ns.RegisterEvents(f, ...)
+  for i = 1, select("#", ...) do pcall(f.RegisterEvent, f, (select(i, ...))) end
+end
+
 local frame = CreateFrame("Frame")
-frame:RegisterEvent("ADDON_LOADED")
-frame:RegisterEvent("PLAYER_LOGIN")
-frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-pcall(frame.RegisterEvent, frame, "TRADE_SKILL_UPDATE")
-pcall(frame.RegisterEvent, frame, "CRAFT_UPDATE")
-frame:RegisterEvent("SKILL_LINES_CHANGED")
-frame:RegisterEvent("CHAT_MSG_SKILL")
-frame:RegisterEvent("BAG_UPDATE_DELAYED")
-frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-frame:RegisterEvent("TRADE_SKILL_SHOW")
-pcall(frame.RegisterEvent, frame, "CRAFT_SHOW")
+ns.RegisterEvents(frame, "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "TRADE_SKILL_UPDATE",
+  "CRAFT_UPDATE", "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED",
+  "TRADE_SKILL_SHOW", "CRAFT_SHOW")
 
 local pending = {}
 local function later(event, delay)
@@ -437,7 +434,15 @@ frame:SetScript("OnEvent", function(_, event, arg)
   if event == "ADDON_LOADED" and arg == ADDON then
     EasyProfessionsForeverDB = EasyProfessionsForeverDB or {}
     ns.db = EasyProfessionsForeverDB
+    -- 1.0: themes were "forever" (own skin) and "blizzard" (the game's look)
+    if not ns.db.themeVersion then
+      if ns.db.theme == "blizzard" then ns.db.theme = "forever"
+      elseif ns.db.theme then ns.db.theme = "default" end
+      ns.db.themeVersion = 2
+    end
     fill(ns.db, DEFAULTS)
+    EasyProfessionsForeverGlobal = EasyProfessionsForeverGlobal or {}
+    ns.global = EasyProfessionsForeverGlobal
     ns.ApplyLanguage(ns.db.lang)
     ns.ApplyTheme(ns.db.theme)
   elseif event == "PLAYER_LOGIN" then
@@ -514,6 +519,10 @@ SlashCmdList.EASYPROFESSIONSFOREVER = function(msg)
     for k, v in pairs(ns.skills) do list[#list + 1] = k .. " " .. v.rank .. "/" .. v.max end
     table.sort(list)
     print("  |cffffc83d=>|r " .. (#list > 0 and table.concat(list, ", ") or "-"))
+  elseif msg:match("^version") then
+    ns.VersionCommand(msg:match("^version%s+(%a+)"))
+  elseif msg == "options" or msg == "config" then
+    ns.Browser:Toggle(true)
   elseif msg == "auto" then
     ns.db.autoSwitch = not ns.db.autoSwitch
     print("|cffffc83dEasy Professions|r: " .. L("suivi automatique du métier ouvert ", "follow the opened profession ")
@@ -522,6 +531,6 @@ SlashCmdList.EASYPROFESSIONSFOREVER = function(msg)
     ns.Track(msg)
   else
     print("|cffffc83dEasy Professions|r /epf : " .. L("guides", "guides") .. " | /epf show : " .. L("fenêtre de suivi", "tracker")
-      .. " | /epf auto | /epf minimap | /epf reset")
+      .. " | /epf auto | /epf minimap | /epf reset | /epf version [on|off]")
   end
 end

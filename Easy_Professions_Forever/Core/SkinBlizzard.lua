@@ -1,11 +1,12 @@
--- Easy Professions (Forever): "Blizzard Forever" theme (the game's own look: portrait window
--- with the spellbook parchment, dark tooltip boxes with a gold border, game buttons, close
--- buttons and drop-down menus). Chosen in the title bar; applied at ADDON_LOADED (a reload
+-- Easy Professions (Forever): "Forever" theme (the game's own look, as in Books on map Forever:
+-- portrait window with the addon icon, title and version in the top strip, red close button,
+-- spellbook parchment holding a dark gold-bordered box for the content, small dark panels with a
+-- thin gold border, game buttons and drop-down menus, gold and brown palette). The "default" theme
+-- is the addon's own skin (Skin.lua). Chosen in the title bar; applied at ADDON_LOADED (a reload
 -- switches theme), it replaces the skin constructors so every window keeps the same calls.
 local _, ns = ...
 local S = ns.Skin
 local C = S.C
-local WHITE = "Interface\\Buttons\\WHITE8x8"
 
 S.BLIZZ = false
 
@@ -23,26 +24,18 @@ local PALETTE = {
   pill1 = { 0.55, 0.1, 0.04, 1 }, pill2 = { 0.3, 0.05, 0.02, 1 },
 }
 
--- dark brown ink for text written straight on the parchment
-S.INK = { 0.1, 0.05, 0.01, 1 }
-function S.Ink(fs)
-  if not S.BLIZZ then return fs end
-  fs:SetTextColor(S.Color(S.INK))
-  fs:SetShadowOffset(0, 0)
-  return fs
-end
-
 local count = 0
 local function uniqueName(kind)
   count = count + 1
   return "EasyProfessionsForever" .. kind .. count
 end
 
-local TOOLTIP_BACKDROP = {
-  bgFile = WHITE,
-  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  edgeSize = 12,
-  insets = { left = 3, right = 3, top = 3, bottom = 3 },
+-- small panels: dark dialog background, thin gold border
+local SMALL_BACKDROP = {
+  bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+  edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border",
+  tile = true, tileSize = 32, edgeSize = 16,
+  insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local DIALOG_BACKDROP = {
   bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
@@ -57,10 +50,6 @@ local function addBackdrop(f, def)
     f:HookScript("OnSizeChanged", f.OnBackdropSizeChanged)
   end
   if f.SetBackdrop then f:SetBackdrop(def) return true end
-end
-
-local function atlasExists(name)
-  return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil
 end
 
 -- one parchment page behind the whole window: the spellbook's left page, cut before the
@@ -79,40 +68,6 @@ local function parchment(f)
     page:SetTexture("Interface\\Spellbook\\Spellbook-Page-1")
     page:SetTexCoord(0.02, 0.7, 0.02, 0.88)
   end
-end
-
--- colors of the big window's content, written in ink on the page
-S.PAGE = {
-  text = { 0.17, 0.1, 0.03, 1 }, dim = { 0.24, 0.15, 0.06, 1 }, muted = { 0.38, 0.28, 0.16, 1 },
-  gold = { 0.52, 0.2, 0, 1 }, accent = { 0.52, 0.2, 0, 1 }, hover = { 0, 0, 0, 1 },
-  good = { 0.05, 0.42, 0.05, 1 }, bad = { 0.62, 0.06, 0.02, 1 },
-  trim = { 0.42, 0.3, 0.14, 0.6 }, ring = { 0.5, 0.32, 0.1, 1 }, rule = { 0.42, 0.3, 0.14, 0.8 },
-  border = { 0.42, 0.3, 0.14, 0.6 },
-  well = { 0.35, 0.22, 0.08, 0.1 }, card = { 0.35, 0.22, 0.08, 0.1 },
-  btn1 = { 0.45, 0.3, 0.12, 0.16 }, btn2 = { 0.45, 0.3, 0.12, 0.05 },
-  pill1 = { 0.55, 0.25, 0.05, 0.28 }, pill2 = { 0.55, 0.25, 0.05, 0.12 },
-}
-
--- light color codes (made for dark boxes) -> darker ones that read on the page
-local CODES = {
-  ffffffff = "ff2b1a08", ff8e9ac0 = "ff5c4632", ffffc83d = "ff7a3a00", ffff7b6b = "ff9a1a0a",
-  ff71d5ff = "ff0b4f8f", ffffd100 = "ff7a4800", ff7fe0a0 = "ff0d5e26", ffd8c48a = "ff5a3a12",
-  ff7cdb6b = "ff1a6a10", ff1eff00 = "ff137000", ff9d9d9d = "ff5e5e5e", ffc2c8de = "ff3a2a18",
-  ffe6e9f5 = "ff2b1a08",
-}
-function S.PageCodes(text)
-  if type(text) ~= "string" then return text end
-  return (text:gsub("|c(%x%x%x%x%x%x%x%x)", function(c) return "|c" .. (CODES[c:lower()] or c) end))
-end
-
--- page text: ink color, no shadow, light codes darkened on every SetText
-function S.PageText(fs)
-  if not S.BLIZZ or fs.pageText then return fs end
-  fs.pageText = true
-  fs:SetShadowOffset(0, 0)
-  local set = fs.SetText
-  fs.SetText = function(self, t) return set(self, S.PageCodes(t)) end
-  return fs
 end
 
 local function child(f, key)
@@ -135,17 +90,17 @@ end
 -- Constructors -------------------------------------------------------------------
 local B = {}
 
--- dark box with the tooltip border (lists, cards, menus); tiny ones: a 1px gold frame
+-- dark box with a thin gold border (lists, cards, menus); tiny ones: a 1px gold frame
 function B.Rounded(f, r, _, _, border)
   if (r or 12) <= 5 then
     S.Box(f, { PALETTE.pill1, PALETTE.pill2 }, border and PALETTE.ring or PALETTE.trim)
     return f
   end
-  if addBackdrop(f, TOOLTIP_BACKDROP) then
-    f:SetBackdropColor(0.04, 0.03, 0.02, 0.92)
+  if addBackdrop(f, SMALL_BACKDROP) then
+    f:SetBackdropColor(1, 1, 1, 0.95)
     f.borders = {}
     f.SetBorderColor = function(self, red, g, b, a) self:SetBackdropBorderColor(red, g, b, a or 1) end
-    f:SetBorderColor(S.Color(PALETTE.trim))
+    f:SetBorderColor(1, 1, 1, 1)
   else
     S.Box(f, PALETTE.well, PALETTE.trim)
   end
@@ -178,6 +133,22 @@ function B.Button(parent, text, width, height, onClick)
   return b
 end
 
+-- the dark box the content of a big window sits in, drawn on the window itself (above the
+-- parchment, under every text): rounded fill + gold edge, from `top` px under the top edge
+local HEADER = 60
+local function darkBox(f, top)
+  local box = CreateFrame("Frame", nil, f)
+  box:SetPoint("TOPLEFT", 8, -top)
+  box:SetPoint("BOTTOMRIGHT", -8, 8)
+  for _, t in pairs(S.Slice9(f, S.MEDIA .. "RoundFill", 64, 16, 8, "BACKGROUND", 3, box)) do
+    t:SetVertexColor(0.03, 0.025, 0.02, 0.88)
+  end
+  for _, t in pairs(S.Slice9(f, S.MEDIA .. "RoundEdge", 64, 16, 8, "BACKGROUND", 4, box)) do
+    t:SetVertexColor(0.6, 0.5, 0.2, 0.9)
+  end
+  return box
+end
+
 -- big windows: portrait frame with the parchment; small ones: dialog box with a title row
 function B.Window(name, parent, width, height, title)
   local f
@@ -191,6 +162,7 @@ function B.Window(name, parent, width, height, title)
     end
     setPortrait(f)
     parchment(f)
+    f.inset = darkBox(f, HEADER + 2)
     f.portraitFrame = true
     -- the title band (drag handle) runs from the portrait to the close button
     local bar = CreateFrame("Frame", nil, f)
@@ -231,9 +203,18 @@ function B.Window(name, parent, width, height, title)
 end
 
 -- the game's drop-down menu; options = { {value, button text, menu text, language of its font} }
-function B.Dropdown(parent, options, width, _, getValue, onSelect, tooltip)
+-- (the old UIDropDownMenu may be missing on this client: the addon's own menu then, in the
+-- theme's colors)
+local ownDropdown
+function B.Dropdown(parent, options, width, menuWidth, getValue, onSelect, tooltip)
   local name = uniqueName("DropDown")
-  local dd = CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
+  local ok, dd = false, nil
+  if UIDropDownMenu_Initialize and UIDropDownMenu_SetWidth and UIDropDownMenu_AddButton then
+    ok, dd = pcall(CreateFrame, "Frame", name, parent, "UIDropDownMenuTemplate")
+  end
+  if not ok or not dd then
+    return ownDropdown(parent, options, width, menuWidth, getValue, onSelect, tooltip)
+  end
   UIDropDownMenu_SetWidth(dd, math.max(44, width - 20))
   local function refresh()
     local v = getValue()
@@ -271,9 +252,11 @@ function B.Dropdown(parent, options, width, _, getValue, onSelect, tooltip)
   return dd
 end
 
+-- theme: "default" (the addon's own skin) or "forever" (the game's interface)
 function ns.ApplyTheme(theme)
-  if theme ~= "blizzard" then return end
+  if theme ~= "forever" then return end
   S.BLIZZ = true
+  ownDropdown = S.Dropdown
   for k, v in pairs(PALETTE) do C[k] = v end
   C.border, C.card, C.bg = C.trim, C.well, C.bg2
   for k, fn in pairs(B) do S[k] = fn end

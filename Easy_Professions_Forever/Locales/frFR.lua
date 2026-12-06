@@ -34,5 +34,9 @@ L["Report a bug"] = "Signaler un bug"
 L["Copy the link of the Discord server"] = "Copier le lien du serveur Discord"
 L["Report a bug on Discord: press Ctrl+C to copy the link."] = "Signalez un bug sur Discord : Ctrl+C pour copier le lien."
 L["Theme"] = "Thème"
-L["Forever (default)"] = "Forever (par défaut)"
 L["The interface will be reloaded to apply the theme."] = "L'interface va être rechargée pour appliquer le thème."
+
+-- 1.1.0
+L["Default"] = "Par défaut"
+L["Default (addon look)"] = "Par défaut (look de l'addon)"
+L["Forever (game interface)"] = "Forever (interface du jeu)"

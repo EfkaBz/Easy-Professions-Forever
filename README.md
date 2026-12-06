@@ -29,7 +29,9 @@ No more alt-tabbing to a website while you level a profession. Easy Professions 
 - **Shopping list:** each material shows what you already have (bags and bank) against what you need.
 - **Real links:** items, recipes and quests show their tooltip on hover, and map locations place a waypoint (TomTom, or the game's own map pin).
 - **Skill detection:** your professions and skill levels are read from the game, and the tracker can follow the profession window you open.
-- **Two themes:** Forever, the add-on's own animated skin, or Blizzard Forever, the game's own frames on a parchment page.
+- **Two themes:** Default, the add-on's own animated skin, or Forever, the game's own interface (portrait window, parchment, dark gold-bordered panels).
+- **New version alert:** a line in the chat when a guild or group mate has a newer version (`/epf version on|off`).
+- **Game menus:** an entry in the game's add-on menu and a page in Esc > Options > AddOns, even with the minimap button hidden.
 - **Resizable windows:** drag the bottom-right corner of the tracker or of the guide window.
 - **Ten languages:** English, French, German, Spanish, Italian, Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese, for the interface and for the guides. The add-on follows your game language, or you can pick another one in the menu at the top of the window.
 
@@ -54,6 +56,7 @@ Copy the `Easy_Professions_Forever` folder into `Interface\AddOns`, then restart
 | `/epf auto` | Follow the profession window you open (on/off) |
 | `/epf minimap` | Show or hide the minimap button |
 | `/epf reset` | Put both windows back in the middle of the screen |
+| `/epf version [on\|off]` | Show the version, turn the new version alert on or off |
 
 ### Minimap button
 
@@ -75,7 +78,9 @@ Plus besoin de passer sur un site pendant que vous montez un métier. Easy Profe
 - **Liste de courses :** chaque composant affiche ce que vous avez déjà (sacs et banque) face à ce qu'il faut.
 - **Vrais liens :** les objets, recettes et quêtes affichent leur infobulle au survol, et les positions sur la carte placent un repère (TomTom, ou le repère de la carte du jeu).
 - **Détection des métiers :** vos métiers et leur niveau sont lus dans le jeu, et le suivi peut suivre la fenêtre de métier que vous ouvrez.
-- **Deux thèmes :** Forever, le style animé de l'add-on, ou Blizzard Forever, les cadres du jeu sur une page de parchemin.
+- **Deux thèmes :** Par défaut, le style animé de l'add-on, ou Forever, l'interface du jeu (fenêtre à portrait, parchemin, panneaux sombres bordés d'or).
+- **Alerte de nouvelle version :** une ligne dans le chat quand un membre de la guilde ou du groupe a une version plus récente (`/epf version on|off`).
+- **Menus du jeu :** une entrée dans le menu des add-ons du jeu et une page dans Échap > Options > AddOns, même si le bouton de la minicarte est caché.
 - **Fenêtres redimensionnables :** tirez le coin en bas à droite du suivi ou de la fenêtre des guides.
 - **Dix langues :** anglais, français, allemand, espagnol, italien, portugais, russe, coréen, chinois simplifié et chinois traditionnel, pour l'interface et pour les guides. L'add-on suit la langue du jeu, ou vous pouvez en choisir une autre dans le menu en haut de la fenêtre.
 
@@ -92,6 +97,7 @@ Copiez le dossier `Easy_Professions_Forever` dans `Interface\AddOns`, puis relan
 | `/epf auto` | Suivre la fenêtre de métier ouverte (oui/non) |
 | `/epf minimap` | Afficher ou cacher le bouton de la minicarte |
 | `/epf reset` | Remettre les deux fenêtres au milieu de l'écran |
+| `/epf version [on\|off]` | Afficher la version, activer ou couper l'alerte de nouvelle version |
 
 ### Bouton de la minicarte
 

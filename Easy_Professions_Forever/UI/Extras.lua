@@ -129,14 +129,14 @@ function ns.LanguageSelector(parent)
   end, L("Language"))
 end
 
--- window theme: Forever (the addon's own skin) or Blizzard Forever (the game's frames)
+-- window theme: "default" (the addon's own skin) or "forever" (the game's interface)
 function ns.ThemeSelector(parent)
   local options = {
-    { "forever", "Forever", L("Forever (default)") },
-    { "blizzard", "Blizzard", "Blizzard Forever" },
+    { "default", L("Default"), L("Default (addon look)") },
+    { "forever", "Forever", L("Forever (game interface)") },
   }
-  return S.Dropdown(parent, options, 84, 180, function() return ns.db.theme or "forever" end, function(value)
-    if (ns.db.theme or "forever") ~= value then
+  return S.Dropdown(parent, options, 96, 200, function() return ns.db.theme or "default" end, function(value)
+    if (ns.db.theme or "default") ~= value then
       confirmReload(value, "theme", L("The interface will be reloaded to apply the theme."))
     end
   end, L("Theme"))

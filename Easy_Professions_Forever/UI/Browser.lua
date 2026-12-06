@@ -2,17 +2,16 @@
 local _, ns = ...
 local L, S = ns.L, ns.Skin
 local color = S.Color
--- palette: the skin's, or the ink colors of the page (Blizzard Forever theme)
+-- palette of the theme (read at use: the Forever theme replaces the colors at load)
 local WHITE = { 1, 1, 1, 1 }
 local C = setmetatable({}, { __index = function(_, k)
-  if S.BLIZZ and S.PAGE[k] then return S.PAGE[k] end
   if k == "hover" then return S.C.hover or WHITE end
   return S.C[k]
 end })
 local function Text(parent, size, col, ...)
   local fs = S.Text(parent, size, col, ...)
   fs:SetTextColor(color(C[col or "text"]))
-  return S.PageText(fs)
+  return fs
 end
 
 local B = {}
@@ -80,11 +79,12 @@ function B:Create()
   self:ResetPosition(true)
 
   local blizz = S.BLIZZ
-  -- top of the content: under the title bar, or under the portrait (Blizzard Forever theme)
-  local TOP = blizz and -62 or -46
+  -- top of the content: under the title bar, or in the dark box under the portrait (Forever theme)
+  local TOP = blizz and -70 or -46
   local bug, lang, theme
   if blizz then
-    -- Blizzard Forever: the portrait shows the icon; tools on the parchment, right of the portrait
+    -- Forever: the portrait shows the icon, title and version in the top strip; tools in the
+    -- row under the title, on the parchment
     local tools = CreateFrame("Frame", nil, f)
     tools:SetPoint("TOPLEFT", 64, -24)
     tools:SetPoint("TOPRIGHT", -8, -24)
@@ -95,9 +95,11 @@ function B:Create()
     lang:SetPoint("RIGHT", bug, "LEFT", 8, -2)
     theme = ns.ThemeSelector(tools)
     theme:SetPoint("RIGHT", lang, "LEFT", 22, 0)
-    f.version = Text(tools, 11, "muted")
-    f.version:SetPoint("RIGHT", theme, "LEFT", 6, 2)
-    S.Ink(f.version)
+    f.version = tools:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    f.version:SetPoint("LEFT", 6, 0)
+    f.version:SetTextColor(0.25, 0.15, 0.05)
+    f.version:SetShadowOffset(0, 0)
+    f.title:SetText("Easy Professions Forever  |cffffffffv" .. ns.VERSION .. "|r")
   else
     -- addon icon in the title bar, slightly over the window edge
     local logo = f.titleBar:CreateTexture(nil, "OVERLAY")
@@ -120,12 +122,12 @@ function B:Create()
     f.version = Text(f.titleBar, 11, "muted")
     f.version:SetPoint("RIGHT", theme, "LEFT", -10, 0)
   end
-  f.version:SetText(L("Données : wow-professions.com/forever", "Data: wow-professions.com/forever") .. "   v" .. ns.VERSION)
+  f.version:SetText(L("Données : wow-professions.com/forever", "Data: wow-professions.com/forever") .. (blizz and "" or ("   v" .. ns.VERSION)))
 
   -- left: guide list
   local nav = CreateFrame("Frame", nil, f)
-  nav:SetPoint("TOPLEFT", 10, TOP)
-  nav:SetPoint("BOTTOMLEFT", 10, 12)
+  nav:SetPoint("TOPLEFT", blizz and 14 or 10, TOP)
+  nav:SetPoint("BOTTOMLEFT", blizz and 14 or 10, blizz and 16 or 12)
   nav:SetWidth(NAV_W - 14)
   if not blizz then S.Rounded(nav, 8, C.well, { 0.03, 0.02, 0.015, 1 }, C.rule) end
   self.nav = nav
@@ -139,7 +141,7 @@ function B:Create()
   -- right: guide header + content
   local right = CreateFrame("Frame", nil, f)
   if blizz then
-    -- straight on the page, a thin ink line between the list and the guide
+    -- in the dark box, a thin gold line between the list and the guide
     right:SetPoint("TOPLEFT", NAV_W + 14, TOP)
     right:SetPoint("BOTTOMRIGHT", -18, 16)
     local sep = f:CreateTexture(nil, "BORDER")
@@ -412,7 +414,7 @@ local function newText(body)
   fs:SetJustifyV("TOP")
   fs:SetShadowColor(0, 0, 0, 0.9)
   fs:SetShadowOffset(1, -1)
-  return S.PageText(fs)
+  return fs
 end
 
 local function newTex(body, layer, sub)

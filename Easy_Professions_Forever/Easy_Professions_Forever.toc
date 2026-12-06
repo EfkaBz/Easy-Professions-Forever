@@ -4,10 +4,11 @@
 ## Title-frFR: Easy Professions (Forever)
 ## Notes-frFR: Guides de montée des métiers de wow-professions.com/forever : une petite fenêtre de suivi de l'étape en cours et une grande fenêtre avec tous les guides
 ## Author: Daeler
-## Version: 1.0.0
+## Version: 1.1.0
 ## Category: Daeler Addons
 ## X-Category: Professions
 ## IconTexture: Interface\AddOns\Easy_Professions_Forever\adds\icon
+## SavedVariables: EasyProfessionsForeverGlobal
 ## SavedVariablesPerCharacter: EasyProfessionsForeverDB
 ## OptionalDeps: TomTom
 
@@ -63,3 +64,5 @@ UI\Extras.lua
 UI\Tracker.lua
 UI\Browser.lua
 UI\Minimap.lua
+UI\Version.lua
+UI\Options.lua
